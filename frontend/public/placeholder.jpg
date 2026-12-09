@@ -1,0 +1,9 @@
+<svg width="400" height="300" xmlns="http://www.w3.org/2000/svg">
+  <rect width="400" height="300" fill="#f0f0f0"/>
+  <text x="50%" y="50%" font-size="28" fill="#999" text-anchor="middle" dominant-baseline="middle" font-family="Arial, sans-serif">
+    No Image Available
+  </text>
+  <text x="50%" y="60%" font-size="16" fill="#ccc" text-anchor="middle" dominant-baseline="middle" font-family="Arial, sans-serif">
+    Upload an image to get started
+  </text>
+</svg>
