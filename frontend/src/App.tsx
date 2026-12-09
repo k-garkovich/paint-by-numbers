@@ -15,13 +15,12 @@ import Register from './pages/Register';
 import Dashboard from './pages/Dashboard';
 import PaintingDetails from './pages/PaintingDetails';
 import PageDetails from './pages/PageDetails';
-import PublicGallery from './pages/PublicGallery';
 import Catalog from './pages/Catalog';
 
 const theme = createTheme({
   palette: {
     primary: {
-      main: '#1976d2',
+      main: '#984ed1',
     },
     secondary: {
       main: '#dc004e',
@@ -68,7 +67,6 @@ function App() {
                 </ProtectedRoute>
               }
             />
-            <Route path="/gallery" element={<PublicGallery />} />
             <Route
               path="/catalog"
               element={

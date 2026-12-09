@@ -11,6 +11,7 @@ import {
   Typography
 } from '@mui/material';
 import EditIcon from '@mui/icons-material/Edit';
+import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
 import { getImageUrl } from '../../../utils/imageUtils';
 import { PaintingSummary } from '../../types';
 
@@ -18,9 +19,10 @@ interface Props {
   paintings: PaintingSummary[];
   onOpen: (paintingId: string) => void;
   onEdit: (painting: PaintingSummary) => void;
+  onDelete: (painting: PaintingSummary) => void;
 }
 
-const PaintingsGrid: React.FC<Props> = ({ paintings, onOpen, onEdit }) => (
+const PaintingsGrid: React.FC<Props> = ({ paintings, onOpen, onEdit, onDelete }) => (
   <Grid container spacing={3} sx={{ mt: 1 }}>
     {paintings.length === 0 ? (
       <Grid item xs={12}>
@@ -29,7 +31,7 @@ const PaintingsGrid: React.FC<Props> = ({ paintings, onOpen, onEdit }) => (
         </Box>
       </Grid>
     ) : paintings.map((painting) => (
-      <Grid item xs={12} sm={6} md={4} key={painting._id}>
+      <Grid item xs={12} sm={6} md={3} key={painting._id}>
         <Card sx={{ height: '100%', display: 'flex', flexDirection: 'column', position: 'relative' }}>
           <Box sx={{ position: 'relative' }}>
             <CardMedia
@@ -51,8 +53,8 @@ const PaintingsGrid: React.FC<Props> = ({ paintings, onOpen, onEdit }) => (
             <Typography variant="h6" noWrap>{painting.title}</Typography>
           </CardContent>
           <CardActions>
-            <Button size="small" onClick={() => onOpen(painting._id)}>Открыть</Button>
             <Button size="small" startIcon={<EditIcon />} onClick={() => onEdit(painting)}>Редактировать</Button>
+            <Button size="small" color="error" startIcon={<DeleteOutlineIcon />} onClick={() => onDelete(painting)}>Удалить</Button>
           </CardActions>
         </Card>
       </Grid>

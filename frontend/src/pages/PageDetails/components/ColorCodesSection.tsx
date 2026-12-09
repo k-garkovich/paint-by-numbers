@@ -13,6 +13,7 @@ interface Props {
   isLoading: boolean;
   isReady: boolean;
   isAdmin: boolean;
+  canAddColorCode: boolean;
   downloading: boolean;
   onAdd: () => void;
   onDownload: () => void;
@@ -50,7 +51,7 @@ const ColorCodesSection: React.FC<Props> = (props) => {
               <Button size="small" onClick={props.onDownloadTemplate} startIcon={<DownloadIcon fontSize="small" />} disabled={props.downloading}>Шаблон</Button>
             </Box>
           )}
-          {props.isAdmin && (
+          {props.canAddColorCode && (
             <Button variant="contained" size="small" startIcon={<AddIcon />} onClick={props.onAdd} disabled={props.isLoading || !props.isReady}>
               Добавить
             </Button>
@@ -63,7 +64,9 @@ const ColorCodesSection: React.FC<Props> = (props) => {
           <Typography variant="body2" color="textSecondary">Загружаем цветовые коды...</Typography>
         </Box>
       ) : props.colorCodes.length === 0 ? (
-        <Typography variant="body2" color="textSecondary" sx={{ py: 2, textAlign: 'center' }}>Нет цветовых кодов. Нажмите «Добавить».</Typography>
+        <Typography variant="body2" color="textSecondary" sx={{ py: 2, textAlign: 'center' }}>
+          {props.canAddColorCode ? 'Нет цветовых кодов. Нажмите «Добавить».' : 'Нет цветовых кодов. Добавить их может владелец раскраски или администратор.'}
+        </Typography>
       ) : (
         <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
           <SortableContext items={props.colorCodes.map((code) => code._id)} strategy={rectSortingStrategy}>

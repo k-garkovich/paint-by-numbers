@@ -40,14 +40,6 @@ export function useDeleteColorCodeMutation() {
   });
 }
 
-export function usePublishColorCodeMutation() {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: async ({ id, pageId }: { id: string; pageId: string }) => (await api.put(`/color-codes/${id}/publish`, {})).data.colorCode,
-    onSuccess: (_data, variables) => queryClient.invalidateQueries({ queryKey: queryKeys.colorCodes(variables.pageId) })
-  });
-}
-
 export function useReorderColorCodesMutation() {
   const queryClient = useQueryClient();
   return useMutation({

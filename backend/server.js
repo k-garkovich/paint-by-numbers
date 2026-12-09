@@ -80,7 +80,6 @@ app.use('/api/paintings', require('./routes/paintings'));
 app.use('/api/pages', require('./routes/pages'));
 app.use('/api/color-codes', require('./routes/colorCodes'));
 app.use('/api/favorites', require('./routes/favorites'));
-app.use('/api/public-gallery', require('./routes/publicGallery'));
 app.use('/api/templates', require('./routes/templates'));
 
 // Error handling middleware

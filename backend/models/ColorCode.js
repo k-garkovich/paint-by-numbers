@@ -38,10 +38,6 @@ const colorCodeSchema = new mongoose.Schema({
     ref: 'MarkerBrand',
     default: null
   },
-  isPublished: {
-    type: Boolean,
-    default: false
-  },
   createdAt: {
     type: Date,
     default: Date.now

@@ -48,9 +48,13 @@ export function useDeletePaintingMutation() {
       await api.delete(`/paintings/${id}`);
       return id;
     },
-    onSuccess: async (_deletedId, _id) => {
+    onSuccess: async (_deletedId, id) => {
+      queryClient.removeQueries({ queryKey: queryKeys.painting(id) });
       await invalidatePaintingData(queryClient);
-      await queryClient.invalidateQueries({ queryKey: queryKeys.pages });
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: queryKeys.pages }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.favorites })
+      ]);
     }
   });
 }

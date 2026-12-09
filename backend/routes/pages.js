@@ -7,12 +7,14 @@ const { protect } = require('../middleware/auth');
 const upload = require('../middleware/upload');
 const pageNumberCollator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
 
-// Merge user's per-page progress (status, materials) into a page object
+// Merge user's per-page progress (status, materials, rating) into a page object
 async function mergeProgress(pageObj, userId) {
+  pageObj.rating = 0;
   const prog = await UserPageProgress.findOne({ user: userId, page: pageObj._id });
   if (prog) {
     pageObj.status = prog.status;
     pageObj.materials = prog.materials;
+    pageObj.rating = prog.rating || 0;
     pageObj.completed = prog.status === 'completed';
   }
   return pageObj;
@@ -179,7 +181,11 @@ router.put('/:id', protect, upload.single('image'), async (req, res, next) => {
     if (!access) return res.status(403).json({ message: 'Not authorized' });
 
     const { page, userPainting } = access;
-    const { completed, status, title, pageNumber, materials } = req.body;
+    const { completed, status, title, pageNumber, materials, rating } = req.body;
+
+    if (rating !== undefined && (!Number.isInteger(Number(rating)) || Number(rating) < 0 || Number(rating) > 5)) {
+      return res.status(400).json({ message: 'Rating must be an integer between 0 and 5' });
+    }
 
     // Structural changes are allowed to admins or to the owner of the source painting.
     // A user viewing a template through a clone cannot modify the shared template page.
@@ -191,7 +197,7 @@ router.put('/:id', protect, upload.single('image'), async (req, res, next) => {
     }
 
     // Per-user progress (status, materials) — stored in UserPageProgress
-    const hasProgressUpdate = status !== undefined || completed !== undefined || materials !== undefined;
+    const hasProgressUpdate = status !== undefined || completed !== undefined || materials !== undefined || rating !== undefined;
     if (hasProgressUpdate) {
       const newStatus = status !== undefined
         ? status
@@ -202,6 +208,7 @@ router.put('/:id', protect, upload.single('image'), async (req, res, next) => {
       if (materials !== undefined) {
         update.materials = Array.isArray(materials) ? materials : JSON.parse(materials);
       }
+      if (rating !== undefined) update.rating = Number(rating);
 
       await UserPageProgress.findOneAndUpdate(
         { user: req.user.id, page: page._id },

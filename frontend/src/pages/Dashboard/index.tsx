@@ -4,12 +4,13 @@ import { useAppSelector } from '../../store/hooks';
 import {
   getApiError,
   useCreatePaintingMutation,
+  useDeletePaintingMutation,
   useFavoritePages,
   usePaintings,
   useUpdatePaintingMutation
 } from '../../services/queries';
 import { validateImageFile } from '../../utils/imageUtils';
-import { Box, Container, Fab, CircularProgress, Typography } from '@mui/material';
+import { Alert, Box, Button, CircularProgress, Container, Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle, Fab, Typography } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
 import FavoritePagesSection from './components/FavoritePagesSection';
 import PaintingsGrid from './components/PaintingsGrid';
@@ -23,6 +24,7 @@ const Dashboard: React.FC = () => {
   const { data: favoritePages = [] } = useFavoritePages();
   const { user } = useAppSelector((state) => state.auth);
   const createPaintingMutation = useCreatePaintingMutation();
+  const deletePaintingMutation = useDeletePaintingMutation();
   const updatePaintingMutation = useUpdatePaintingMutation();
   const isAdmin = user?.role === 'admin';
 
@@ -36,6 +38,8 @@ const Dashboard: React.FC = () => {
   const [isTemplate, setIsTemplate] = useState(false);
   const [createPages, setCreatePages] = useState(false);
   const [editIsTemplate, setEditIsTemplate] = useState(false);
+  const [paintingToDelete, setPaintingToDelete] = useState<PaintingSummary | null>(null);
+  const [deleteError, setDeleteError] = useState('');
 
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0] || null;
@@ -130,18 +134,30 @@ const Dashboard: React.FC = () => {
     }
   };
 
+  const handleDeletePainting = async () => {
+    if (!paintingToDelete) return;
+    setDeleteError('');
+    try {
+      await deletePaintingMutation.mutateAsync(paintingToDelete._id);
+      setPaintingToDelete(null);
+    } catch (error) {
+      setDeleteError(getApiError(error, 'Не удалось удалить раскраску').message);
+    }
+  };
+
   if (isLoading) {
     return <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '80vh' }}><CircularProgress /></Box>;
   }
 
   return (
-    <Container maxWidth="lg" sx={{ py: 4 }}>
+    <Container maxWidth="xl" sx={{ py: 4 }}>
       <FavoritePagesSection pages={favoritePages} onOpenPage={(pageId) => navigate(`/pages/${pageId}`)} />
       <Typography variant="h4" component="h1" gutterBottom>Мои раскраски</Typography>
       <PaintingsGrid
         paintings={paintings}
         onOpen={(paintingId) => navigate(`/paintings/${paintingId}`)}
         onEdit={handleEditPainting}
+        onDelete={(painting) => { setDeleteError(''); setPaintingToDelete(painting); }}
       />
       <Fab color="primary" aria-label="add" sx={{ position: 'fixed', bottom: 16, right: 16 }} onClick={() => setOpenDialog(true)}>
         <AddIcon />
@@ -180,6 +196,25 @@ const Dashboard: React.FC = () => {
         onFileChange={handleFileChange}
         onTemplateChange={setEditIsTemplate}
       />
+      <Dialog
+        open={!!paintingToDelete}
+        onClose={() => !deletePaintingMutation.isPending && setPaintingToDelete(null)}
+        aria-labelledby="delete-painting-title"
+      >
+        <DialogTitle id="delete-painting-title">Удалить раскраску?</DialogTitle>
+        <DialogContent>
+          {deleteError && <Alert severity="error" sx={{ mb: 2 }}>{deleteError}</Alert>}
+          <DialogContentText>
+            Раскраска «{paintingToDelete?.title}» и все её страницы будут удалены без возможности восстановления.
+          </DialogContentText>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setPaintingToDelete(null)} disabled={deletePaintingMutation.isPending}>Отмена</Button>
+          <Button onClick={handleDeletePainting} color="error" variant="contained" disabled={deletePaintingMutation.isPending}>
+            {deletePaintingMutation.isPending ? 'Удаление...' : 'Удалить'}
+          </Button>
+        </DialogActions>
+      </Dialog>
     </Container>
   );
 };

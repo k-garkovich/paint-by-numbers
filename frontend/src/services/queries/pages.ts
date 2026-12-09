@@ -67,8 +67,8 @@ export function useEditPageMutation() {
 export function useUpdatePageMutation() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async ({ id, status, materials }: { id: string; status?: string; materials?: string[] }) =>
-      (await api.put(`/pages/${id}`, { status, materials })).data.page,
+    mutationFn: async ({ id, status, materials, rating }: { id: string; status?: string; materials?: string[]; rating?: number }) =>
+      (await api.put(`/pages/${id}`, { status, materials, rating })).data.page,
     onSuccess: async (page, variables) => {
       queryClient.setQueryData(queryKeys.page(variables.id), page);
       await invalidatePageData(queryClient);

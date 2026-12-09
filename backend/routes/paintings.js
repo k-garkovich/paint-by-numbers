@@ -2,6 +2,9 @@ const express = require('express');
 const router = express.Router();
 const Painting = require('../models/Painting');
 const Page = require('../models/Page');
+const ColorCode = require('../models/ColorCode');
+const UserMarkerNote = require('../models/UserMarkerNote');
+const UserPageProgress = require('../models/UserPageProgress');
 const { protect } = require('../middleware/auth');
 const upload = require('../middleware/upload');
 const { validatePainting, handle } = require('../middleware/validation');
@@ -117,8 +120,18 @@ router.delete('/:id', protect, async (req, res, next) => {
       return res.status(404).json({ message: 'Painting not found' });
     }
 
-    // Delete all pages associated with painting
-    await Page.deleteMany({ painting: req.params.id });
+    // Delete dependent records for pages owned by this painting.
+    const pages = await Page.find({ painting: painting._id }).select('_id');
+    const pageIds = pages.map(page => page._id);
+    const colorCodes = await ColorCode.find({ page: { $in: pageIds } }).select('_id');
+    const colorCodeIds = colorCodes.map(colorCode => colorCode._id);
+
+    await Promise.all([
+      UserPageProgress.deleteMany({ page: { $in: pageIds } }),
+      UserMarkerNote.deleteMany({ colorCode: { $in: colorCodeIds } }),
+      ColorCode.deleteMany({ _id: { $in: colorCodeIds } }),
+      Page.deleteMany({ _id: { $in: pageIds } })
+    ]);
 
     await Painting.findByIdAndDelete(req.params.id);
     res.json({ message: 'Painting deleted successfully' });

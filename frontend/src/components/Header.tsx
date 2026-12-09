@@ -59,9 +59,6 @@ const Header: React.FC = () => {
             <Button color="inherit" onClick={() => navigate('/dashboard')}>
               Dashboard
             </Button>
-            <Button color="inherit" onClick={() => navigate('/gallery')}>
-              Gallery
-            </Button>
             <Button color="inherit" onClick={() => navigate('/catalog')}>
               Каталог
             </Button>

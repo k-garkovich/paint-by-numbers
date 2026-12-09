@@ -146,7 +146,7 @@ const PaintingDetails: React.FC = () => {
     : 0;
 
   return (
-    <Container maxWidth="lg" sx={{ py: 4 }}>
+    <Container maxWidth="xl" sx={{ py: 4 }}>
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 3 }}>
         <IconButton onClick={() => navigate(-1)}><ArrowBackIcon /></IconButton>
         <Typography variant="h4" component="h1" sx={{ flex: 1 }}>{currentPainting.title}</Typography>

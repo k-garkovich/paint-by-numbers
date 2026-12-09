@@ -130,41 +130,6 @@ function buildMaterialsBlock(
   }
 }
 
-function addBubbles(container: HTMLDivElement): void {
-  const colors = ['#ffd6e7', '#d6eaff', '#e4d6ff', '#d6f5e4', '#fff3d6', '#ffd6d6', '#d6f0ff'];
-  // Seeded pseudo-random for consistent layout
-  let seed = 42;
-  const rand = () => { seed = (seed * 1664525 + 1013904223) & 0xffffffff; return (seed >>> 0) / 0xffffffff; };
-
-  container.style.position = 'relative';
-  container.style.overflow = 'hidden';
-
-  for (let i = 0; i < 28; i++) {
-    const size = 18 + rand() * 70;
-    const bubble = document.createElement('div');
-    bubble.style.position = 'absolute';
-    bubble.style.width = `${size}px`;
-    bubble.style.height = `${size}px`;
-    bubble.style.borderRadius = '50%';
-    bubble.style.left = `${rand() * 100}%`;
-    bubble.style.top = `${rand() * 100}%`;
-    bubble.style.background = colors[Math.floor(rand() * colors.length)];
-    bubble.style.opacity = String(0.18 + rand() * 0.22);
-    bubble.style.pointerEvents = 'none';
-    bubble.style.zIndex = '0';
-    container.insertBefore(bubble, container.firstChild);
-  }
-
-  // Wrap existing content in a z-index layer so it sits above bubbles
-  const content = document.createElement('div');
-  content.style.position = 'relative';
-  content.style.zIndex = '1';
-  while (container.children.length > 28) {
-    content.appendChild(container.children[28]);
-  }
-  container.appendChild(content);
-}
-
 async function createMultiPagePNG(
   colorCodes: PrintColorCode[],
   pageNumber: string | number | undefined,
@@ -177,6 +142,7 @@ async function createMultiPagePNG(
   materials: string[],
   backgroundImageUrl: string | undefined,
   backgroundOpacity: number,
+  rating: number,
 ): Promise<Blob[]> {
   const { default: html2canvas } = await import('html2canvas');
 
@@ -259,10 +225,10 @@ async function createMultiPagePNG(
         titleEl.style.fontFamily = "'Pacifico', cursive";
         titleEl.style.fontWeight = 'bold';
         const heartsEl = document.createElement('div');
-        heartsEl.textContent = '♡♡♡♡♡';
+        heartsEl.textContent = Array.from({ length: 5 }, (_, index) => index < rating ? '♥' : '♡').join('');
         heartsEl.style.fontSize = '40px';
         heartsEl.style.letterSpacing = '5px';
-        heartsEl.style.color = '#ccc';
+        heartsEl.style.color = isBlackAndWhite ? '#222' : '#e91e63';
         coverText.appendChild(titleEl);
         coverText.appendChild(heartsEl);
         coverBlock.appendChild(coverCircle);
@@ -284,6 +250,15 @@ async function createMultiPagePNG(
         pageSection.appendChild(imgWrap);
         pageSection.appendChild(rightCol);
         pageContainer.appendChild(pageSection);
+      }
+
+      if (!resolvedImageUrl) {
+        const ratingEl = document.createElement('div');
+        ratingEl.textContent = `Rating: ${'♥'.repeat(rating)}${'♡'.repeat(5 - rating)}`;
+        ratingEl.style.fontSize = '22px';
+        ratingEl.style.color = isBlackAndWhite ? '#222' : '#e91e63';
+        ratingEl.style.marginBottom = '12px';
+        pageContainer.appendChild(ratingEl);
       }
 
       const colorsLabel = document.createElement('div');
@@ -309,8 +284,6 @@ async function createMultiPagePNG(
     }
 
     pageContainer.appendChild(grid);
-    addBubbles(pageContainer);
-
     if (backgroundImageUrl) {
       const background = document.createElement('div');
       background.style.position = 'absolute';
@@ -417,10 +390,11 @@ export async function downloadColorCodesAsPNG(
   materials: string[] = [],
   backgroundImageUrl?: string,
   backgroundOpacity = 0.2,
+  rating = 0,
 ): Promise<void> {
   const numColumns = colorCodes.length > 34 ? 3 : 2;
   try {
-    const blobs = await createMultiPagePNG(colorCodes, pageNumber, paintTitle, false, imageUrl, pageTitle, coverImageUrl, numColumns, materials, backgroundImageUrl, backgroundOpacity);
+    const blobs = await createMultiPagePNG(colorCodes, pageNumber, paintTitle, false, imageUrl, pageTitle, coverImageUrl, numColumns, materials, backgroundImageUrl, backgroundOpacity, rating);
     await downloadBlobs(blobs, `${paintTitle}_page_${pageNumber}`);
   } catch (error) {
     console.error('Error downloading PNG:', error);
@@ -437,11 +411,12 @@ export async function downloadColorCodesTemplatePNG(
   coverImageUrl?: string,
   backgroundImageUrl?: string,
   backgroundOpacity = 0.2,
+  rating = 0,
 ): Promise<void> {
   const template = colorCodes.map(cc => ({ ...cc, markerNumber: '', markerType: '' }));
   const numColumns = template.length > 34 ? 3 : 2;
   try {
-    const blobs = await createMultiPagePNG(template, pageNumber, paintTitle, false, imageUrl, pageTitle, coverImageUrl, numColumns, [], backgroundImageUrl, backgroundOpacity);
+    const blobs = await createMultiPagePNG(template, pageNumber, paintTitle, false, imageUrl, pageTitle, coverImageUrl, numColumns, [], backgroundImageUrl, backgroundOpacity, rating);
     await downloadBlobs(blobs, `${paintTitle}_page_${pageNumber}_template`);
   } catch (error) {
     console.error('Error downloading template PNG:', error);

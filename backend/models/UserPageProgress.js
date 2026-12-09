@@ -19,6 +19,12 @@ const userPageProgressSchema = new mongoose.Schema({
   materials: [{
     type: String
   }],
+  rating: {
+    type: Number,
+    min: 0,
+    max: 5,
+    default: 0
+  },
   updatedAt: {
     type: Date,
     default: Date.now

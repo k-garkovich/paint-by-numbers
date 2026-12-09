@@ -39,7 +39,7 @@ const Catalog: React.FC = () => {
       ) : (
         <Grid container spacing={3}>
           {templates.map((template: any) => (
-            <Grid item xs={12} sm={6} md={4} key={template._id}>
+            <Grid item xs={12} sm={6} md={3} key={template._id}>
               <TemplateCard template={template} isCloning={cloningId === template._id} onClone={handleClone} />
             </Grid>
           ))}

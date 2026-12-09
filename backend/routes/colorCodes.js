@@ -79,8 +79,8 @@ router.put('/page/:pageId/reorder', protect, async (req, res, next) => {
   }
 });
 
-// Create color code (admin only)
-router.post('/', protect, authorize('admin'), validateColorCode, handle, async (req, res, next) => {
+// Create color code (painting owner or admin)
+router.post('/', protect, validateColorCode, handle, async (req, res, next) => {
   try {
     const { pageId, colorCode, hexColor, markerNumber, markerType, markerBrand } = req.body;
 
@@ -90,6 +90,10 @@ router.post('/', protect, authorize('admin'), validateColorCode, handle, async (
     const painting = await Painting.findById(page.painting);
     if (!painting) {
       return res.status(404).json({ message: 'Painting not found' });
+    }
+
+    if (painting.user.toString() !== req.user.id && req.user.role !== 'admin') {
+      return res.status(403).json({ message: 'Only the painting owner or an admin can add color codes' });
     }
 
     const newColorCode = new ColorCode({
@@ -166,23 +170,6 @@ router.delete('/:id', protect, authorize('admin'), async (req, res, next) => {
 
     await ColorCode.findByIdAndDelete(req.params.id);
     res.json({ message: 'Color code deleted successfully' });
-  } catch (error) {
-    next(error);
-  }
-});
-
-// Publish color code (admin only)
-router.put('/:id/publish', protect, authorize('admin'), async (req, res, next) => {
-  try {
-    const colorCode = await ColorCode.findById(req.params.id);
-    if (!colorCode) {
-      return res.status(404).json({ message: 'Color code not found' });
-    }
-
-    colorCode.isPublished = true;
-    await colorCode.save();
-
-    res.json({ message: 'Color code published successfully', colorCode });
   } catch (error) {
     next(error);
   }

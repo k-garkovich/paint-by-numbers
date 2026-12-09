@@ -7,9 +7,6 @@ export const queryKeys = {
   favoritePages: ['pages', 'favorites'] as const,
   colorCodes: (pageId: string) => ['colorCodes', pageId] as const,
   templates: ['templates'] as const,
-  publicGallery: ['publicGallery'] as const,
-  publicGalleryPage: (page: number, limit: number, sort: string) => ['publicGallery', page, limit, sort] as const,
-  publicCode: (id: string) => ['publicCode', id] as const,
   favorites: ['favorites'] as const,
   profile: ['profile'] as const,
   user: (id: string) => ['user', id] as const

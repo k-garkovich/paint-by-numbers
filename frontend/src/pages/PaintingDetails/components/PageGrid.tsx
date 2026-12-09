@@ -55,10 +55,10 @@ const PageGrid: React.FC<Props> = ({ pages, isAdmin, canEditPages, onOpenPage, o
           const status = page.status || (page.completed ? 'completed' : 'not_started');
           const cfg = STATUS_CONFIG[status];
           return (
-            <Grid item xs={12} sm={6} md={3} key={page._id}>
+            <Grid item xs={12} sm={6} md={2} key={page._id}>
               <Card sx={{ backgroundColor: cfg.bg }}>
                 <Box sx={{ position: 'relative', cursor: 'pointer' }} onClick={() => onOpenPage(page._id)}>
-                  <CardMedia component="img" height="350" image={getImageUrl(page.image)} alt={`Страница ${page.pageNumber}`} sx={{ objectFit: 'cover' }} />
+                  <CardMedia component="img" height="300" image={getImageUrl(page.image)} alt={`Страница ${page.pageNumber}`} sx={{ objectFit: 'cover' }} />
                   <Box sx={{ position: 'absolute', top: 8, left: 8 }}>
                     <Chip label={`№ ${page.pageNumber}`} size="small" sx={{ backgroundColor: 'rgba(0,0,0,0.6)', color: '#fff', fontWeight: 'bold' }} />
                   </Box>

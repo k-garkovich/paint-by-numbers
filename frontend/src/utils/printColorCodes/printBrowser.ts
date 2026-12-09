@@ -1,8 +1,9 @@
 import { PrintColorCode } from './types';
 import { isLight } from './colorUtils';
 
-function buildCoverBlock(paintTitle: string, coverImageUrl?: string, bw?: boolean): string {
-  const hearts = '♡♡♡♡♡';
+function buildCoverBlock(paintTitle: string, coverImageUrl?: string, bw?: boolean, rating = 0): string {
+  const safeRating = Math.max(0, Math.min(5, Math.round(rating)));
+  const hearts = `${'♥'.repeat(safeRating)}${'♡'.repeat(5 - safeRating)}`;
   const coverHtml = coverImageUrl
     ? `<img src="${coverImageUrl}" style="width:70px;height70px;border-radius:50%;object-fit:cover;border:2px solid #ddd;display:block;${bw ? 'filter:grayscale(100%);' : ''}" />`
     : `<div style="width:70px;height:70px;border-radius:50%;background:#eee;border:2px solid #ddd;"></div>`;
@@ -11,7 +12,7 @@ function buildCoverBlock(paintTitle: string, coverImageUrl?: string, bw?: boolea
       ${coverHtml}
       <div>
         <div style="font-size:24px;font-family:'Pacifico',cursive;margin-bottom:4px;">${paintTitle}</div>
-        <div style="font-size:30px;letter-spacing:5px;color:#ccc;">${hearts}</div>
+        <div style="font-size:30px;letter-spacing:5px;color:${bw ? '#222' : '#e91e63'};">${hearts}</div>
       </div>
     </div>`;
 }
@@ -39,6 +40,7 @@ export function printColorCodes(
   materials: string[] = [],
   backgroundImageUrl?: string,
   backgroundOpacity = 0.2,
+  rating = 0,
 ): void {
   const printWindow = window.open('', '_blank');
   if (!printWindow) return;
@@ -56,14 +58,14 @@ export function printColorCodes(
     <div style="display:flex;gap:24px;margin-bottom:16px;align-items:flex-start;">
       <div style="flex:0 0 40%;"><img src="${imageUrl}" style="width:100%;border-radius:8px;display:block;" /></div>
       <div style="display:flex;flex-direction:column;gap:12px;">
-        ${buildCoverBlock(paintTitle, coverImageUrl)}
+        ${buildCoverBlock(paintTitle, coverImageUrl, false, rating)}
         <div>
           <p style="margin:0 0 12px 0;font-size:15px;color:#444;">Страница ${pageNumber} - ${pageTitle}</p>
           <p style="margin:0 0 8px 0;font-size:16px;font-weight:bold;color:#333;">Материалы</p>
           ${buildMaterialsHtml(materials)}
         </div>
       </div>
-    </div>` : `<p style="margin-bottom:12px;font-size:15px;">Страница ${pageNumber} - ${pageTitle}</p>`;
+    </div>` : `<p style="margin-bottom:12px;font-size:15px;">Страница ${pageNumber} - ${pageTitle}</p>${buildCoverBlock(paintTitle, undefined, false, rating)}`;
 
   printWindow.document.open();
   const backgroundStyle = backgroundImageUrl
@@ -103,6 +105,7 @@ export function printColorCodesBlackAndWhite(
   materials: string[] = [],
   backgroundImageUrl?: string,
   backgroundOpacity = 0.2,
+  rating = 0,
 ): void {
   const printWindow = window.open('', '_blank');
   if (!printWindow) return;
@@ -120,14 +123,14 @@ export function printColorCodesBlackAndWhite(
     <div style="display:flex;gap:24px;margin-bottom:16px;align-items:flex-start;">
       <div style="flex:0 0 40%;"><img src="${imageUrl}" style="width:100%;border-radius:8px;display:block;filter:grayscale(100%);" /></div>
       <div style="display:flex;align-items:center;gap:16px;">
-        ${buildCoverBlock(paintTitle, coverImageUrl, true)}
+        ${buildCoverBlock(paintTitle, coverImageUrl, true, rating)}
         <div>
           <p style="margin:0 0 12px 0;font-size:15px;color:#444;">Страница ${pageNumber} - ${pageTitle}</p>
           <p style="margin:0 0 8px 0;font-size:16px;font-weight:bold;color:#333;">Материалы</p>
           ${buildMaterialsHtml(materials, true)}
         </div>
       </div>
-    </div>` : `<p style="margin-bottom:12px;font-size:15px;">Страница ${pageNumber} - ${pageTitle}</p>`;
+    </div>` : `<p style="margin-bottom:12px;font-size:15px;">Страница ${pageNumber} - ${pageTitle}</p>${buildCoverBlock(paintTitle, undefined, true, rating)}`;
 
   printWindow.document.open();
   const backgroundStyle = backgroundImageUrl

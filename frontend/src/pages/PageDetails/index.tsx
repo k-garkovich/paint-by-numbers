@@ -21,6 +21,7 @@ import { ColorCode } from '../../components/ColorCodeItem';
 import MaterialsEditor from './components/MaterialsEditor';
 import ColorCodesSection from './components/ColorCodesSection';
 import DownloadSettingsDialog from './components/DownloadSettingsDialog';
+import PageRating from './components/PageRating';
 import { downloadColorCodesAsPNG, downloadColorCodesTemplatePNG } from '../../utils/printColorCodes';
 
 type PageStatus = 'not_started' | 'in_progress' | 'completed';
@@ -41,6 +42,7 @@ const PageDetails: React.FC = () => {
   const colorCodes: ColorCode[] = colorCodesQuery.data || [];
   const loadedPageId = colorCodesQuery.data ? id : null;
   const isAdmin = user?.role === 'admin';
+  const canAddColorCode = isAdmin || (!!currentPage?.painting?.user && String(currentPage.painting.user) === String(user?.id));
 
   const [openAdd, setOpenAdd] = useState(false);
   const [openEditPage, setOpenEditPage] = useState(false);
@@ -77,6 +79,10 @@ const PageDetails: React.FC = () => {
     if (currentPage) updatePageMutation.mutate({ id: currentPage._id, materials });
   };
 
+  const handleRatingChange = (rating: number) => {
+    if (currentPage) updatePageMutation.mutate({ id: currentPage._id, rating });
+  };
+
   const coverImageUrl = currentPage?.painting?.coverImage ? getImageUrl(currentPage.painting.coverImage) : undefined;
 
   const handleDownloadPNG = () => setOpenDownloadSettings(true);
@@ -94,7 +100,8 @@ const PageDetails: React.FC = () => {
         coverImageUrl,
         currentPage?.materials || [],
         backgroundUrl,
-        backgroundOpacity / 100
+        backgroundOpacity / 100,
+        currentPage?.rating || 0
       );
       setOpenDownloadSettings(false);
     } finally {
@@ -112,7 +119,10 @@ const PageDetails: React.FC = () => {
         currentPage?.painting?.title || '',
         currentPage?.image ? getImageUrl(currentPage.image) : undefined,
         currentPage?.title || '',
-        coverImageUrl
+        coverImageUrl,
+        undefined,
+        0.2,
+        currentPage?.rating || 0
       );
     } finally {
       setDownloading(false);
@@ -146,6 +156,7 @@ const PageDetails: React.FC = () => {
         </FormControl>
       </Box>
       <MaterialsEditor materials={currentPage.materials || []} onChange={handleMaterialsChange} />
+      <PageRating value={currentPage.rating || 0} onChange={handleRatingChange} disabled={updatePageMutation.isPending} />
       <Grid container spacing={3}>
         <Grid item xs={12} md={6}>
           {currentPage.image && <img src={getImageUrl(currentPage.image)} alt={`Страница ${currentPage.pageNumber}`} style={{ width: 'auto', maxHeight: '500px', borderRadius: 8, display: 'block' }} />}
@@ -156,6 +167,7 @@ const PageDetails: React.FC = () => {
           isLoading={colorCodesQuery.isLoading}
           isReady={loadedPageId === currentPage._id}
           isAdmin={isAdmin}
+          canAddColorCode={canAddColorCode}
           downloading={downloading}
           onAdd={() => setOpenAdd(true)}
           onDownload={handleDownloadPNG}
